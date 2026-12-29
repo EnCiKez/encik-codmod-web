@@ -1,0 +1,5 @@
+{
+  "server": { "ip": "", "port": 27015 },
+  "links": { "bans": "", "shop": "", "rules": "" },
+  "contact": { "email": "", "discord": "", "steam": "", "youtube": "" }
+}
