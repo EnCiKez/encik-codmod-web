@@ -103,6 +103,51 @@ for (let i = 0; i < 16; i++) {
   spore.style.animationDuration = `${6 + (i % 4)}s`;
   spores.append(spore);
 }
+for (let i = 0; i < 14; i++) {
+  const spore = document.createElement("i");
+  spore.className = "small";
+  spore.style.left = `${(i * 61 + 31) % 98}%`;
+  spore.style.animationDelay = `${((i * 0.9) % 11).toFixed(1)}s`;
+  spore.style.animationDuration = `${9 + (i % 5)}s`;
+  spores.append(spore);
+}
+
+// Animacje dodatkowe; wyłączone przy prefers-reduced-motion.
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+
+const onScroll = () => {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  document.querySelector(".top").style.setProperty("--scroll", max > 0 ? scrollY / max : 0);
+};
+addEventListener("scroll", onScroll, { passive: true });
+onScroll();
+
+// Kafelki i nagłówki wjeżdżają przy pierwszym pojawieniu się na ekranie.
+const reveal = new IntersectionObserver((entries) => {
+  entries.filter((e) => e.isIntersecting).forEach((entry, i) => {
+    reveal.unobserve(entry.target);
+    if (calm.matches) return;
+    entry.target.animate(
+      [{ opacity: 0, translate: "0 28px" }, { opacity: 1, translate: "0 0" }],
+      { duration: 600, delay: i * 90, easing: "ease-out", fill: "backwards" }
+    );
+  });
+});
+$$(".c, .block > .title, .block > .lead").forEach((el) => reveal.observe(el));
+
+// Poświata podąża za kursorem w kafelkach, grafika lekko reaguje na mysz.
+$$(".c").forEach((card) => card.addEventListener("pointermove", (event) => {
+  const box = card.getBoundingClientRect();
+  card.style.setProperty("--mx", `${event.clientX - box.left}px`);
+  card.style.setProperty("--my", `${event.clientY - box.top}px`);
+}));
+const hero = document.querySelector(".hero");
+hero.addEventListener("pointermove", (event) => {
+  if (calm.matches || event.pointerType !== "mouse" || innerWidth <= 860) return;
+  const art = hero.querySelector(".art");
+  art.style.setProperty("--px", `${(0.5 - event.clientX / innerWidth) * 16}px`);
+  art.style.setProperty("--py", `${(0.5 - event.clientY / innerHeight) * 10}px`);
+});
 
 setText("[data-year]", new Date().getFullYear());
 loadConfig();
